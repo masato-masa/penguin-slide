@@ -1,0 +1,14 @@
+{
+  "name": "ペンギンすべり",
+  "short_name": "ぺんぎん",
+  "start_url": "/penguin-slide/",
+  "scope": "/penguin-slide/",
+  "display": "standalone",
+  "background_color": "#f6f5ef",
+  "theme_color": "#f6f5ef",
+  "orientation": "portrait",
+  "icons": [
+    { "src": "/penguin-slide/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/penguin-slide/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
