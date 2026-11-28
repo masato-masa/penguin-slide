@@ -107,6 +107,50 @@ function attempt(sp: Spec, tp: number, nf: number, rnd: () => number): string[] 
   return rows;
 }
 
+/** 空いて見える所（3×3 がぜんぶ空き）に飾りの岩を足す。最少手数と「最少の解が 1 通り」が変わらない位置にだけ置く。 */
+function decorate(rows: string[], par: number, rnd: () => number): string[] {
+  const h = rows.length;
+  const w = rows[0]!.length;
+  const g = rows.map((r) => r.split(''));
+  const empty = (x: number, y: number): boolean => x >= 0 && y >= 0 && x < w && y < h && g[y]![x] === '.';
+  const voids = (): number => {
+    let n = 0;
+    for (let y = 1; y < h - 1; y++)
+      for (let x = 1; x < w - 1; x++) {
+        let ok = true;
+        for (let dy = -1; dy <= 1 && ok; dy++) for (let dx = -1; dx <= 1; dx++) if (!empty(x + dx, y + dy)) ok = false;
+        if (ok) n++;
+      }
+    return n;
+  };
+  const density = (): number => g.reduce((a, r) => a + r.filter((c) => c === '#').length, 0) / (w * h);
+  const tried = new Set<number>();
+  while ((density() < 0.2 || voids() > 0) && density() < 0.26) {
+    // 近くが空いているマスほど、飾りの置き場所に向く
+    let best = -1;
+    let bestScore = -1;
+    for (let y = 0; y < h; y++)
+      for (let x = 0; x < w; x++) {
+        if (!empty(x, y) || tried.has(y * w + x)) continue;
+        let sc = 0;
+        for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (empty(x + dx, y + dy)) sc++;
+        sc += rnd() * 0.9;
+        if (sc > bestScore) {
+          bestScore = sc;
+          best = y * w + x;
+        }
+      }
+    if (best < 0) break;
+    tried.add(best);
+    const x = best % w;
+    const y = (best / w) | 0;
+    g[y]![x] = '#';
+    const sv = solve(parseRows(g.map((r) => r.join(''))));
+    if (sv.par !== par || sv.optimal !== 1) g[y]![x] = '.';
+  }
+  return g.map((r) => r.join(''));
+}
+
 const out: { name: string; trick: string; levels: { id: string; rows: string[]; par: number }[] }[] = [];
 let totalTries = 0;
 WORLDS.forEach((sp, wi) => {
@@ -121,7 +165,7 @@ WORLDS.forEach((sp, wi) => {
       const s = solve(parseRows(rows));
       // 最少手数は目標どおり（4〜14）、最少の解は 1 通り
       if (s.par !== tp || s.par < 4 || s.par > 14 || s.optimal !== 1) continue;
-      found = { rows, par: s.par };
+      found = { rows: decorate(rows, s.par, mulberry(seed * 31 + wi * 8 + li)), par: s.par };
     }
     levels.push({ id: `${wi + 1}-${li + 1}`, rows: found!.rows, par: found!.par });
   });

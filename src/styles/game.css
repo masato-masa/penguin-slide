@@ -8,6 +8,9 @@
   touch-action: none; /* 盤の操作で画面が動かない・ダブルタップで拡大しない */
   -webkit-user-select: none;
   user-select: none;
+  /* 盤を画面幅いっぱいに（共通の左右余白 16px → 6px） */
+  padding-left: calc(6px + env(safe-area-inset-left));
+  padding-right: calc(6px + env(safe-area-inset-right));
 }
 .status-bar .stat-num {
   font-size: 18px;
@@ -24,12 +27,12 @@
 /* 盤。幅だけで寸法が決まり、操作では 1px も動かない（子は全部 absolute / grid の固定セル）。 */
 .board {
   position: relative;
-  width: min(100%, calc((100dvh - 232px) * var(--cols) / var(--rows)));
+  width: min(100%, calc((100dvh - 190px) * var(--cols) / var(--rows)));
   aspect-ratio: var(--cols) / var(--rows);
-  padding: 6px;
+  padding: 4px;
   background: var(--sea);
   border-radius: 20px;
-  box-shadow: var(--shadow-lg), inset 0 -3px 0 rgb(0 0 0 / 0.1);
+  box-shadow: 0 4px 14px rgb(115 80 86 / 0.1);
   touch-action: none;
   cursor: grab;
 }
