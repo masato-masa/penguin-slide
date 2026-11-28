@@ -1,0 +1,215 @@
+/* プレイ画面。ヘッダー・丸ボタン・ツール行・シートは shared/chrome.css が持つ。 */
+
+.game-screen {
+  gap: 4px;
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+  touch-action: none; /* 盤の操作で画面が動かない・ダブルタップで拡大しない */
+  -webkit-user-select: none;
+  user-select: none;
+}
+.status-bar .stat-num {
+  font-size: 18px;
+}
+
+.board-wrap {
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+  display: grid;
+  place-items: center;
+}
+
+/* 盤。幅だけで寸法が決まり、操作では 1px も動かない（子は全部 absolute / grid の固定セル）。 */
+.board {
+  position: relative;
+  width: min(100%, calc((100dvh - 232px) * var(--cols) / var(--rows)));
+  aspect-ratio: var(--cols) / var(--rows);
+  padding: 6px;
+  background: var(--sea);
+  border-radius: 20px;
+  box-shadow: var(--shadow-lg), inset 0 -3px 0 rgb(0 0 0 / 0.1);
+  touch-action: none;
+  cursor: grab;
+}
+.field {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), 1fr);
+  grid-template-rows: repeat(var(--rows), 1fr);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+/* マスは gap 無し。氷のタイルは内側 1.5px の疑似要素で描く（ペンギンの移動量が正確に 100% の倍数になる） */
+.cell {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+}
+.cell::before {
+  content: '';
+  position: absolute;
+  inset: 1.5px;
+  border-radius: 9px;
+  background: var(--ice);
+  box-shadow: inset 0 -2px 0 var(--ice-edge);
+}
+
+.spr {
+  position: absolute;
+  left: 4%;
+  top: 2%;
+  width: 92%;
+  height: 92%;
+  pointer-events: none;
+  -webkit-user-drag: none;
+  z-index: 1;
+}
+.fish-art {
+  transition: transform 260ms var(--ease), opacity 220ms;
+}
+.cell.taken > .fish-art {
+  transform: translateY(-40%) scale(0.4);
+  opacity: 0;
+}
+.cell.goal > .hole-art {
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+}
+.cell.ripple::after {
+  content: '';
+  position: absolute;
+  inset: 8%;
+  border-radius: 50%;
+  border: 3px solid #fff;
+  z-index: 3;
+  animation: ripple 700ms ease-out forwards;
+}
+@keyframes ripple {
+  from {
+    transform: scale(0.4);
+    opacity: 1;
+  }
+  to {
+    transform: scale(1.5);
+    opacity: 0;
+  }
+}
+
+/* ペンギン。位置は --x / --y（マス単位）。translate の % は自分の大きさ基準なので、マス幅ぴったり動く。 */
+.penguin {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: calc(100% / var(--cols));
+  height: calc(100% / var(--rows));
+  transform: translate(calc(var(--x, 0) * 100%), calc(var(--y, 0) * 100%));
+  transition-property: transform;
+  transition-timing-function: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  z-index: 5;
+  pointer-events: none;
+}
+.p-in {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 90%;
+}
+.penguin .spr {
+  left: 3%;
+  top: 0;
+  width: 94%;
+  height: 94%;
+  filter: drop-shadow(0 2px 0 rgb(15 58 99 / 0.12));
+}
+.hint-arrow {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 46%;
+  height: 46%;
+  margin: -23% 0 0 -23%;
+  transform: rotate(var(--deg, 0deg)) translateY(-120%);
+  animation: nudge 600ms ease-in-out infinite alternate;
+  filter: drop-shadow(0 1px 0 #fff);
+}
+.hint-arrow[hidden] {
+  display: none;
+}
+@keyframes nudge {
+  to {
+    transform: rotate(var(--deg, 0deg)) translateY(-150%);
+  }
+}
+
+.toast {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 10px);
+  transform: translateX(-50%);
+  max-width: 90%;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.7);
+  color: #fff;
+  font-size: 13px;
+  text-align: center;
+  pointer-events: none;
+  z-index: 6;
+}
+
+/* クリア */
+.message-card {
+  text-align: center;
+}
+.message-title {
+  margin: 0 0 4px;
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--title);
+}
+.stars {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  font-size: 2.4rem;
+  margin: 2px 0;
+}
+.stars .star {
+  position: static;
+  display: inline-block;
+  clip-path: none;
+  background: none;
+  color: var(--star-off);
+  animation: starin 360ms var(--ease) both;
+  animation-delay: calc(var(--i) * 140ms + 120ms);
+}
+.stars .star.on {
+  color: var(--star);
+}
+@keyframes starin {
+  from {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+}
+.message-moves {
+  margin: 0 0 12px;
+  color: var(--muted);
+}
+.message-buttons {
+  display: grid;
+  gap: 8px;
+}
+
+/* 幅 340px 以下（320 幅）: 余白を詰める */
+@media (max-width: 340px) {
+  .board {
+    padding: 4px;
+  }
+}

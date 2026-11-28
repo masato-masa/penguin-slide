@@ -1,0 +1,53 @@
+.home-screen {
+  text-align: center;
+}
+.home-art {
+  position: relative;
+  width: 100%;
+  height: auto;
+}
+.home-title {
+  font-size: 2.2rem;
+  letter-spacing: 0.06em;
+}
+/* ホームの絵。岩・魚・ペンギン・氷穴が一列に並ぶ。 */
+.home-hero {
+  position: relative;
+  width: min(86vw, 320px);
+  aspect-ratio: 2 / 1;
+  margin: 0 auto;
+  background: linear-gradient(180deg, #d8f0fa 0%, #eefaff 100%);
+  border-radius: 22px;
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+}
+.home-hero .spr {
+  position: absolute;
+  top: 12%;
+  width: 24%;
+  height: auto;
+}
+.hero-rock {
+  left: 2%;
+}
+.hero-fish {
+  left: 28%;
+}
+.hero-peng {
+  left: 50%;
+  animation: bob 2.4s ease-in-out infinite;
+}
+.hero-hole {
+  left: 74%;
+}
+@keyframes bob {
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+.home-progress {
+  color: var(--star);
+  font-weight: 700;
+  font-size: 15px;
+}
